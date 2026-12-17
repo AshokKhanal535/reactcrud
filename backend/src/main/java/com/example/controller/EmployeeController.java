@@ -1,8 +1,11 @@
-package com.example;
+package com.example.controller;
 
-import java.util.List;
+import com.example.model.Employee;
+import com.example.service.EmployeeService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/employees")
