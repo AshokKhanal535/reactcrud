@@ -85,3 +85,39 @@ body {
 .table tbody tr:hover {
   background: #f3f4f6;
 }
+
+/* NEW: red "Delete" variant. It sits AFTER .btn so it overrides the blue */
+.btn-danger {
+  padding: 6px 12px;
+  background: #dc2626;
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+/* NEW: green Edit button, with a gap before the Delete button */
+.btn-edit {
+  padding: 6px 12px;
+  background: #059669;
+  margin-right: 8px;
+}
+
+.btn-edit:hover {
+  background: #047857;
+}
+
+/* NEW: grey Cancel button in the form */
+.btn-secondary {
+  background: #6b7280;
+}
+
+.btn-secondary:hover {
+  background: #4b5563;
+}
+
+/* NEW: highlight for the row currently being edited.
+   Placed after ".table tbody tr:hover" and made more specific so it wins. */
+.table tbody tr.row-editing {
+  background: #fef3c7;
+}

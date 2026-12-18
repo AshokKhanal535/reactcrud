@@ -1,55 +1,89 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import './App.css'                                           // [CSS] loads App.css so the classes below take effect
-import type { Employee } from './types'                      // NEW: replaces the local type definition
-import { API_URL } from './config'                           // NEW: replaces the local constant
-
+import './App.css'
+import type { Employee } from './types'
+import { API_URL } from './config'
 
 function App() {
-  const [employees, setEmployees] = useState<Employee[]>([])   // [READ] holds the list; setEmployees() triggers a re-render
-  const [name, setName] = useState('')                         // [CREATE] one state per form field
-  const [email, setEmail] = useState('')                       // [CREATE]
-  const [department, setDepartment] = useState('')             // [CREATE]
+  const [employees, setEmployees] = useState<Employee[]>([])   // [READ]
+  const [name, setName] = useState('')                         // [CREATE][UPDATE] form fields
+  const [email, setEmail] = useState('')
+  const [department, setDepartment] = useState('')
+  const [editingId, setEditingId] = useState<number | null>(null)   // [UPDATE] NEW: null = add mode, number = editing that id
 
   const loadEmployees = () => {
-    fetch(API_URL)                                             // [READ] GET /api/employees
-        .then((res) => res.json())                               // [READ] response body -> JS array
-        .then((data) => setEmployees(data))                      // [READ] store it, so the table redraws
+    fetch(API_URL)                                             // [READ]
+        .then((res) => res.json())
+        .then((data) => setEmployees(data))
   }
 
   useEffect(() => {
-    loadEmployees()                                            // [READ] runs once on page load (the [] below)
+    loadEmployees()                                            // [READ] once on page load
   }, [])
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault()                                         // [CREATE] stop the browser's full-page reload
+  // NEW: one place to clear the form and go back to add mode
+  const resetForm = () => {                                    // [UPDATE]
+    setName('')
+    setEmail('')
+    setDepartment('')
+    setEditingId(null)
+  }
 
-    fetch(API_URL, {                                           // [CREATE] POST /api/employees
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, department }),       // [CREATE] JSON body, no id (DB generates it)
-    }).then(() => {
-      setName('')                                              // [CREATE] clear the form
-      setEmail('')
-      setDepartment('')
-      loadEmployees()                                          // [CREATE][READ] re-fetch so the new row shows
-    })
+  // CHANGED: now branches between add (POST) and save (PUT)
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault()
+
+    if (editingId === null) {
+      fetch(API_URL, {                                         // [CREATE] POST (same as before)
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, department }),
+      }).then(() => {
+        resetForm()                                            // CHANGED: was three setX('') calls
+        loadEmployees()
+      })
+    } else {
+      fetch(`${API_URL}/${editingId}`, {                       // [UPDATE] NEW: PUT /api/employees/{id}
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, department }),
+      }).then(() => {
+        resetForm()                                            // [UPDATE] back to add mode
+        loadEmployees()                                        // [UPDATE][READ] refresh the table
+      })
+    }
+  }
+
+  // NEW: Edit button handler, copies the clicked row into the form
+  const handleEdit = (emp: Employee) => {                      // [UPDATE]
+    setEditingId(emp.id)                                       // [UPDATE] switch to edit mode
+    setName(emp.name)                                          // [UPDATE] fill the controlled inputs
+    setEmail(emp.email)
+    setDepartment(emp.department)
+  }
+
+  const handleDelete = (id: number) => {                       // [DELETE]
+    fetch(`${API_URL}/${id}`, { method: 'DELETE' })
+        .then(() => {                                            // CHANGED: was .then(() => loadEmployees())
+          if (editingId === id) resetForm()                      // NEW: deleting the row being edited leaves edit mode
+          loadEmployees()
+        })
   }
 
   return (
-      <div className="container">                                {/* [CSS] centered column */}
+      <div className="container">
         <h1>Employees</h1>
 
-        <div className="card">                                   {/* [CSS] white box around the form */}
-          <h2>Add employee</h2>
-          <form className="form" onSubmit={handleSubmit}>        {/* [CREATE] submit runs handleSubmit; [CSS] flex row with gap */}
-            <div className="field">                              {/* [CSS] label + input stacked */}
+        <div className="card">
+          <h2>{editingId === null ? 'Add employee' : 'Edit employee'}</h2>   {/* CHANGED: heading follows the mode */}
+          <form className="form" onSubmit={handleSubmit}>
+            <div className="field">
               <label htmlFor="name">Name</label>
               <input
                   id="name"
                   placeholder="Name"
-                  value={name}                                     // [CREATE] React owns the value...
-                  onChange={(e) => setName(e.target.value)}        // [CREATE] ...and updates it on every keystroke
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   required
               />
             </div>
@@ -59,8 +93,8 @@ function App() {
                   id="email"
                   placeholder="Email"
                   type="email"
-                  value={email}                                    // [CREATE]
-                  onChange={(e) => setEmail(e.target.value)}       // [CREATE]
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
               />
             </div>
@@ -69,33 +103,62 @@ function App() {
               <input
                   id="department"
                   placeholder="Department"
-                  value={department}                               // [CREATE]
-                  onChange={(e) => setDepartment(e.target.value)}  // [CREATE]
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
                   required
               />
             </div>
-            <button type="submit" className="btn">Add</button>   {/* [CREATE] triggers onSubmit; [CSS] blue button */}
+            <button type="submit" className="btn">
+              {editingId === null ? 'Add' : 'Save'}              {/* CHANGED: label follows the mode */}
+            </button>
+            {editingId !== null && (                             // NEW: Cancel appears only in edit mode
+                <button
+                    type="button"                                    // NEW: "button", so it does NOT submit the form
+                    className="btn btn-secondary"                    // [CSS] NEW: grey variant
+                    onClick={resetForm}
+                >
+                  Cancel
+                </button>
+            )}
           </form>
         </div>
 
-        <div className="card">                                   {/* [CSS] white box around the table */}
+        <div className="card">
           <h2>All employees</h2>
-          <table className="table">                              {/* [CSS] table styling */}
+          <table className="table">
             <thead>
             <tr>
               <th>ID</th>
               <th>Name</th>
               <th>Email</th>
               <th>Department</th>
+              <th>Actions</th>
             </tr>
             </thead>
             <tbody>
-            {employees.map((e) => (                            // [READ] loop: one <tr> per employee (like ng-repeat)
-                <tr key={e.id}>                                  {/* [READ] key helps React track rows */}
+            {employees.map((e) => (
+                <tr
+                    key={e.id}
+                    className={e.id === editingId ? 'row-editing' : undefined}   // [CSS] NEW: highlights the row being edited
+                >
                   <td>{e.id}</td>
                   <td>{e.name}</td>
                   <td>{e.email}</td>
                   <td>{e.department}</td>
+                  <td>
+                    <button
+                        className="btn btn-edit"                   // [CSS] NEW: green variant
+                        onClick={() => handleEdit(e)}              // [UPDATE] NEW: passes the whole row
+                    >
+                      Edit
+                    </button>
+                    <button
+                        className="btn btn-danger"
+                        onClick={() => handleDelete(e.id)}         // [DELETE]
+                    >
+                      Delete
+                    </button>
+                  </td>
                 </tr>
             ))}
             </tbody>
