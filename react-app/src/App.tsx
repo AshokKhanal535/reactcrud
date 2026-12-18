@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'                    // NEW for post employee
+import './App.css'
 
 type Employee = {
   id: number
@@ -8,7 +9,7 @@ type Employee = {
   department: string
 }
 
-const API_URL = 'http://localhost:8080/api/employees'
+const API_URL = 'http://localhost:8081/api/employees'
 
 function App() {
   const [employees, setEmployees] = useState<Employee[]>([])
@@ -45,54 +46,70 @@ function App() {
   }
 
   return (
-      <div>
+      <div className="container">                              {/* CHANGED: was a bare <div> */}
         <h1>Employees</h1>
 
-        {/* NEW: entire form block starts */}
-        <form onSubmit={handleSubmit}>
-          <input
-              placeholder="Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-          />
-          <input
-              placeholder="Email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-          />
-          <input
-              placeholder="Department"
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-              required
-          />
-          <button type="submit">Add</button>
-        </form>
-        {/* NEW: form block ends */}
+        <div className="card">                                 {/* NEW: box around the form */}
+          <h2>Add employee</h2>                                {/* NEW */}
+          <form className="form" onSubmit={handleSubmit}>      {/* CHANGED: added className */}
+            <div className="field">                            {/* NEW: wrapper div per input */}
+              <label htmlFor="name">Name</label>               {/* NEW */}
+              <input
+                  id="name"                                      // NEW
+                  placeholder="Name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+              />
+            </div>
+            <div className="field">                            {/* NEW */}
+              <label htmlFor="email">Email</label>             {/* NEW */}
+              <input
+                  id="email"                                     // NEW
+                  placeholder="Email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+              />
+            </div>
+            <div className="field">                            {/* NEW */}
+              <label htmlFor="department">Department</label>  {/* NEW */}
+              <input
+                  id="department"                                // NEW
+                  placeholder="Department"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  required
+              />
+            </div>
+            <button type="submit" className="btn">Add</button> {/* CHANGED: added className */}
+          </form>
+        </div>
 
-        <table border={1} cellPadding={6}>
-          <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Department</th>
-          </tr>
-          </thead>
-          <tbody>
-          {employees.map((e) => (
-              <tr key={e.id}>
-                <td>{e.id}</td>
-                <td>{e.name}</td>
-                <td>{e.email}</td>
-                <td>{e.department}</td>
-              </tr>
-          ))}
-          </tbody>
-        </table>
+        <div className="card">                                 {/* NEW: box around the table */}
+          <h2>All employees</h2>                               {/* NEW */}
+          <table className="table">                            {/* CHANGED: className replaces border={1} cellPadding={6} */}
+            <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Department</th>
+            </tr>
+            </thead>
+            <tbody>
+            {employees.map((e) => (
+                <tr key={e.id}>
+                  <td>{e.id}</td>
+                  <td>{e.name}</td>
+                  <td>{e.email}</td>
+                  <td>{e.department}</td>
+                </tr>
+            ))}
+            </tbody>
+          </table>
+        </div>
       </div>
   )
 }
