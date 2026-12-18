@@ -1,0 +1,1 @@
+export const API_URL = 'http://localhost:8081/api/employees'   // NEW: moved here from App.tsx, plus "export"
