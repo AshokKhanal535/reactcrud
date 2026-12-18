@@ -134,4 +134,3 @@ npm run lint
 3. **Database files:** Excluding `data/` means local database contents won't travel with Git. That's generally sensible for a development project.
 4. **Hardcoded path:** Eventually, consider replacing `C:\Users\shrey\OneDrive\Documents\reactcrud` with a generic project-relative navigation example if this README is intended for GitHub.
 
-**My recommendation:** This is a good README for a personal full-stack learning project. Keep it straightforward. Add API endpoints, screenshots, and architecture details as the application develops rather than documenting features that aren't implemented yet.
